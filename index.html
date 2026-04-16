@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mei Vault Systems | Africa's AI-Native Cybersecurity Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#22d3ee', // Cyan from logo
+                            500: '#06b6d4', // Primary cyan
+                            600: '#0891b2',
+                            900: '#0c4a6e',
+                            950: '#082f49',
+                        },
+                        accent: {
+                            orange: '#f97316',
+                            red: '#ef4444',
+                            amber: '#f59e0b',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #06b6d4, 0 0 10px #06b6d4' },
+                            '100%': { boxShadow: '0 0 20px #06b6d4, 0 0 30px #06b6d4' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #020617;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .stat-counter {
+            font-variant-numeric: tabular-nums;
+        }
+        .threat-pulse {
+            position: relative;
+        }
+        .threat-pulse::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid #ef4444;
+            animation: ripple 2s infinite;
+            opacity: 0;
+        }
+        @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        .platform-card {
+            transition: all 0.3s ease;
+        }
+        .platform-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -15px rgba(6, 182, 212, 0.3);
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #06b6d4, #f97316);
+            z-index: 50;
+            transition: width 0.1s;
+        }
+        .logo-glow {
+            filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.5));
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Scroll Progress -->
+    <div class="scroll-indicator" id="scrollBar"></div>
+
+    <!-- 3D Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 transition-all duration-300" id="navbar">
+        <div class="glass-panel border-b border-slate-800/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-24">
+                    <div class="flex items-center space-x-4">
+                        <!-- Logo -->
+                        <div class="w-12 h-12 logo-glow">
+                            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <!-- MVS Logo Recreation -->
+                                <path d="M20 140V60H50L80 110L110 60H140V140H110V100L90 140H70L50 100V140H20Z" fill="#06b6d4"/>
+                                <path d="M145 140V60H175V140H145Z" fill="#06b6d4"/>
+                                <path d="M180 60H200V80H180V60Z" fill="#06b6d4"/>
+                                <path d="M180 85H200V105H180V85Z" fill="#06b6d4"/>
+                                <path d="M180 110H200V130H180V110Z" fill="#06b6d4"/>
+                                <path d="M155 20H175V40H155V20Z" fill="#06b6d4"/>
+                                <path d="M180 20H200V40H180V20Z" fill="#06b6d4"/>
+                                <path d="M155 45H175V55H155V45Z" fill="#06b6d4"/>
+                                <path d="M180 45H200V55H180V45Z" fill="#06b6d4"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-display font-bold text-2xl tracking-tight text-white leading-none">
+                                MEIVAULT
+                            </span>
+                            <span class="text-xs text-brand-400 tracking-[0.3em] uppercase font-semibold">Systems</span>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="#platforms" class="text-sm font-medium text-slate-300 hover:text-brand-400 transition-colors">Platforms</a>
+                        <a href="#ai-security" class="text-sm font-medium text-slate-300 hover:text-brand-400 transition-colors">AI Security</a>
+                        <a href="#threat-intel" class="text-sm font-medium text-slate-300 hover:text-brand-400 transition-colors">Threat Intel</a>
+                        <a href="#compliance" class="text-sm font-medium text-slate-300 hover:text-brand-400 transition-colors">Compliance</a>
+                        <a href="#about" class="text-sm font-medium text-slate-300 hover:text-brand-400 transition-colors">About</a>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <button class="hidden md:block text-sm font-medium text-slate-300 hover:text-white transition-colors">Contact Sales</button>
+                        <button class="bg-brand-600 hover:bg-brand-500 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all hover:shadow-lg hover:shadow-brand-500/25">
+                            Get Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden">
+        <div class="absolute inset-0 cyber-grid opacity-20"></div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700 mb-8 animate-float">
+                <span class="flex h-2 w-2 rounded-full bg-accent-orange mr-2 threat-pulse"></span>
+                <span class="text-sm font-medium text-slate-300">Africa's First Self-Learning AI Security Platform</span>
+            </div>
+
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-6 leading-tight">
+                <span class="block text-white">Defend at</span>
+                <span class="gradient-text">Speed & Scale</span>
+            </h1>
+
+            <p class="mt-6 max-w-2xl mx-auto text-xl text-slate-400 leading-relaxed">
+                Self-Learning AI that understands your unique digital DNA. Autonomous response to known and novel threats across cloud, network, email, and endpoints—built for African infrastructure.
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-brand-600 hover:bg-brand-500 text-white px-8 py-4 rounded-full text-base font-semibold transition-all hover:shadow-xl hover:shadow-brand-500/25 flex items-center justify-center gap-2">
+                    Explore Platforms
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                </button>
+                <button class="glass-panel hover:bg-slate-800 text-white px-8 py-4 rounded-full text-base font-semibold transition-all border border-slate-700">
+                    View Threat Report
+                </button>
+            </div>
+
+            <!-- Live Stats Ticker -->
+            <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-slate-800 pt-10">
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-bold text-white stat-counter" data-target="99.9">0</div>
+                    <div class="text-sm text-slate-500 mt-1">% Threat Detection</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-bold text-accent-orange stat-counter" data-target="0.001">0</div>
+                    <div class="text-sm text-slate-500 mt-1">Sec Response Time</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-bold text-white stat-counter" data-target="500">0</div>
+                    <div class="text-sm text-slate-500 mt-1">+ African Enterprises</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-bold text-brand-400 stat-counter" data-target="24">0</div>
+                    <div class="text-sm text-slate-500 mt-1">/7 SOC Operations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="absolute top-1/4 left-10 w-20 h-20 bg-brand-500/20 rounded-full blur-xl animate-pulse-slow"></div>
+        <div class="absolute bottom-1/4 right-10 w-32 h-32 bg-accent-orange/20 rounded-full blur-xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </section>
+
+    <!-- The AI Reality Section (Good News/Bad News) -->
+    <section class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">A New AI World is Here</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-brand-400 to-accent-orange mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Good News -->
+                <div class="glass-panel rounded-2xl p-8 border-l-4 border-brand-400 relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-brand-500/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                            </div>
+                            <h3 class="text-2xl font-display font-bold text-white">The Good News</h3>
+                        </div>
+                        <p class="text-slate-400 mb-6">AI is rapidly transforming African organizations, driving innovation and digital transformation across the continent.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg">
+                                <span class="text-white font-semibold">78%</span>
+                                <span class="text-slate-400 text-sm">Growth in AI usage (12 months)</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg">
+                                <span class="text-white font-semibold">94%</span>
+                                <span class="text-slate-400 text-sm">Enterprises adopting Gen AI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bad News -->
+                <div class="glass-panel rounded-2xl p-8 border-l-4 border-accent-red relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-accent-red/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-12 h-12 rounded-full bg-accent-red/20 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-accent-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                            <h3 class="text-2xl font-display font-bold text-white">The Bad News</h3>
+                        </div>
+                        <p class="text-slate-400 mb-6">Attackers are supercharging their speed and scale with AI, targeting African digital infrastructure.</p>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 text-accent-red">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg>
+                                <span class="text-sm">143% Increase in exploited zero-days</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-accent-red">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg>
+                                <span class="text-sm">95% Increase in ransomware attacks</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-accent-red">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg>
+                                <span class="text-sm">67% Increase in mobile money fraud</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Section (Palo Alto Style) -->
+    <section id="platforms" class="py-24 bg-slate-900/50 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-brand-400 font-semibold tracking-wider uppercase text-sm">Platformization</span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-white mt-4 mb-6">
+                    Three Platforms. One AI.
+                </h2>
+                <p class="text-slate-400 max-w-3xl mx-auto text-lg">
+                    Consolidate your security stack with Mei Vault's integrated platforms, powered by Precision AI®—designed specifically for African enterprise infrastructure and compliance requirements.
+                </p>
+            </div>
+
+            <!-- Platform Cards -->
+            <div class="grid lg:grid-cols-3 gap-8 mb-16">
+                <!-- Network Security -->
+                <div class="platform-card glass-panel rounded-2xl p-8 border border-slate-700/50 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-brand-500/20">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold text-white mb-3">Strata™ Network Security</h3>
+                        <p class="text-slate-400 mb-6 leading-relaxed">
+                            Zero Trust network security optimized for African connectivity. Inline threat prevention with low-bandwidth optimization.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-brand-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Next-Gen Firewall (NGFW)
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-brand-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                SD-WAN & SASE
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-brand-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                OT/IoT Security
+                            </li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center text-brand-400 hover:text-brand-300 font-semibold text-sm group">
+                            Explore Network Security 
+                            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cloud Security -->
+                <div class="platform-card glass-panel rounded-2xl p-8 border border-slate-700/50 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-accent-orange/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-gradient-to-br from-accent-orange to-red-500 rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-accent-orange/20">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold text-white mb-3">Prisma™ Cloud Security</h3>
+                        <p class="text-slate-400 mb-6 leading-relaxed">
+                            Complete cloud native application protection (CNAPP) for AWS, Azure, and African data centers. Shift left security.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-accent-orange mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Cloud Workload Protection
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-accent-orange mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Container & Kubernetes Security
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-accent-orange mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Code to Cloud Security
+                            </li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center text-accent-orange hover:text-orange-400 font-semibold text-sm group">
+                            Explore Cloud Security 
+                            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- SecOps -->
+                <div class="platform-card glass-panel rounded-2xl p-8 border border-slate-700/50 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/20">
+                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold text-white mb-3">Cortex™ SecOps</h3>
+                        <p class="text-slate-400 mb-6 leading-relaxed">
+                            AI-driven security operations with autonomous investigation. Reduce alert fatigue by 95% with Cyber AI Analyst.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-purple-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Extended Detection & Response (XDR)
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-purple-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Security Automation (SOAR)
+                            </li>
+                            <li class="flex items-center text-sm text-slate-300">
+                                <svg class="w-5 h-5 text-purple-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Threat Intelligence Management
+                            </li>
+                        </ul>
+                        <a href="#" class="inline-flex items-center text-purple-400 hover:text-purple-300 font-semibold text-sm group">
+                            Explore SecOps 
+                            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="glass-panel rounded-2xl p-8 border border-slate-700/50">
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div>
+                        <div class="text-4xl font-bold text-white mb-2">90%</div>
+                        <div class="text-slate-400 text-sm">Reduction in MTTR</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-accent-orange mb-2">30.9B</div>
+                        <div class="text-slate-400 text-sm">Attacks Blocked Daily</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-brand-400 mb-2">480B</div>
+                        <div class="text-slate-400 text-sm">Endpoints Scanned Daily</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Self-Learning AI Section (Darktrace Style) -->
+    <section id="ai-security" class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <span class="text-accent-orange font-semibold tracking-wider uppercase text-sm">Self-Learning AI</span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold text-white mt-4 mb-6">
+                        The Enterprise Immune System
+                    </h2>
+                    <p class="text-slate-400 text-lg mb-8 leading-relaxed">
+                        Unlike traditional security that relies on signatures and historical attack data, our Self-Learning AI understands your organization's unique "pattern of life"—detecting novel threats without prior knowledge.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-brand-400 font-bold">1</span>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Learns "On The Job"</h4>
+                                <p class="text-slate-400 text-sm">Develops a bespoke understanding of your users, devices, and networks—no training data required.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-accent-orange/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-accent-orange font-bold">2</span>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Autonomous Response</h4>
+                                <p class="text-slate-400 text-sm">Interrupts fast-moving attacks in seconds with surgical precision, while maintaining business operations.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-purple-400 font-bold">3</span>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-semibold mb-1">Cyber AI Analyst</h4>
+                                <p class="text-slate-400 text-sm">Automated investigation reduces triage time by 92%, connecting dots across email, cloud, and network.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex items-center gap-4">
+                        <div class="flex -space-x-2">
+                            <div class="w-10 h-10 rounded-full bg-slate-700 border-2 border-slate-800 flex items-center justify-center text-xs text-white">Bank</div>
+                            <div class="w-10 h-10 rounded-full bg-slate-600 border-2 border-slate-800 flex items-center justify-center text-xs text-white">Gov</div>
+                            <div class="w-10 h-10 rounded-full bg-slate-500 border-2 border-slate-800 flex items-center justify-center text-xs text-white">Telco</div>
+                        </div>
+                        <span class="text-slate-400 text-sm">Trusted by 500+ African organizations</span>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-brand-500 to-accent-orange rounded-3xl blur-3xl opacity-20 animate-pulse-slow"></div>
+                    <div class="relative glass-panel rounded-3xl p-8 border border-slate-700/50">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-accent-red animate-pulse"></div>
+                                <span class="text-sm font-medium text-slate-300">Live Threat Detection</span>
+                            </div>
+                            <span class="text-xs text-slate-500">Real-time</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="bg-slate-800/50 rounded-lg p-4 border-l-2 border-accent-red">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-accent-red text-sm font-semibold">Anomalous Data Transfer</span>
+                                    <span class="text-xs text-slate-500">2s ago</span>
+                                </div>
+                                <p class="text-xs text-slate-400">Unusual outbound connection from Finance server to external IP</p>
+                                <div class="mt-2 flex gap-2">
+                                    <span class="px-2 py-1 bg-accent-red/20 text-accent-red text-xs rounded">High Risk</span>
+                                    <span class="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded">Auto-contained</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-800/50 rounded-lg p-4 border-l-2 border-accent-orange">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-accent-orange text-sm font-semibold">SIM-Swap Pattern Detected</span>
+                                    <span class="text-xs text-slate-500">45s ago</span>
+                                </div>
+                                <p class="text-xs text-slate-400">Mobile banking user behavior anomaly consistent with SIM fraud</p>
+                                <div class="mt-2 flex gap-2">
+                                    <span class="px-2 py-1 bg-accent-orange/20 text-accent-orange text-xs rounded">Medium Risk</span>
+                                    <span class="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded">Investigating</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-800/50 rounded-lg p-4 border-l-2 border-brand-400">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-brand-400 text-sm font-semibold">Zero-Day Exploit Blocked</span>
+                                    <span class="text-xs text-slate-500">3m ago</span>
+                                </div>
+                                <p class="text-xs text-slate-400">Novel attack pattern neutralized via Autonomous Response</p>
+                                <div class="mt-2 flex gap-2">
+                                    <span class="px-2 py-1 bg-brand-500/20 text-brand-400 text-xs rounded">Blocked</span>
+                                    <span class="px-2 py-1 bg-slate-700 text-slate-300 text-xs rounded">Report Generated</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-700/50">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">AI Confidence</span>
+                                <span class="text-white font-semibold">99.7%</span>
+                            </div>
+                            <div class="mt-2 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-brand-400 to-accent-orange w-[99.7%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coverage Areas (Darktrace Style) -->
+    <section class="py-24 bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl font-bold text-white mb-4">Complete Digital Estate Coverage</h2>
+                <p class="text-slate-400">Self-Learning AI protects your data wherever it resides</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Email -->
+                <div class="glass-panel rounded-xl p-6 border border-slate-700/50 hover:border-brand-400/50 transition-colors group">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Email</h3>
+                    <p class="text-sm text-slate-400">Stop spear phishing, business email compromise, and impersonation attacks that traditional SEGs miss.</p>
+                </div>
+
+                <!-- Cloud -->
+                <div class="glass-panel rounded-xl p-6 border border-slate-700/50 hover:border-accent-orange/50 transition-colors group">
+                    <div class="w-12 h-12 bg-accent-orange/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Cloud & SaaS</h3>
+                    <p class="text-sm text-slate-400">Protect AWS, Azure, M365, and custom cloud deployments against identity attacks and misconfigurations.</p>
+                </div>
+
+                <!-- Endpoint -->
+                <div class="glass-panel rounded-xl p-6 border border-slate-700/50 hover:border-purple-400/50 transition-colors group">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Endpoint</h3>
+                    <p class="text-sm text-slate-400">Enhance existing EDR with network context. Protect remote workers on and off VPN with autonomous response.</p>
+                </div>
+
+                <!-- OT/IoT -->
+                <div class="glass-panel rounded-xl p-6 border border-slate-700/50 hover:border-green-400/50 transition-colors group">
+                    <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">OT & IoT</h3>
+                    <p class="text-sm text-slate-400">Visibility into industrial control systems, critical infrastructure, and IoT devices without disrupting operations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- African Threat Intelligence -->
+    <section id="threat-intel" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="order-2 lg:order-1">
+                    <div class="glass-panel rounded-2xl p-8 border border-slate-700/50 relative">
+                        <div class="absolute -top-4 -left-4 w-24 h-24 bg-accent-orange/20 rounded-full blur-2xl"></div>
+                        <h3 class="text-xl font-display font-bold text-white mb-6">African Threat Landscape</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700/30">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-accent-red rounded-full animate-pulse"></div>
+                                    <span class="text-slate-300 text-sm">Mobile Money Fraud Networks</span>
+                                </div>
+                                <span class="text-accent-red text-sm font-semibold">Critical</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700/30">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-accent-orange rounded-full animate-pulse"></div>
+                                    <span class="text-slate-300 text-sm">SIM-Swap Syndicates</span>
+                                </div>
+                                <span class="text-accent-orange text-sm font-semibold">High</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700/30">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-accent-amber rounded-full animate-pulse"></div>
+                                    <span class="text-slate-300 text-sm">Business Email Compromise</span>
+                                </div>
+                                <span class="text-accent-amber text-sm font-semibold">Elevated</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-slate-800/30 rounded-lg border border-slate-700/30">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 bg-brand-400 rounded-full"></div>
+                                    <span class="text-slate-300 text-sm">Ransomware Gangs</span>
+                                </div>
+                                <span class="text-brand-400 text-sm font-semibold">Moderate</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-700/30">
+                            <p class="text-xs text-slate-500">Intelligence updated: Real-time via Self-Learning AI</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-1 lg:order-2">
+                    <span class="text-brand-400 font-semibold tracking-wider uppercase text-sm">Threat Intelligence</span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold text-white mt-4 mb-6">
+                        Know the Adversary
+                    </h2>
+                    <p class="text-slate-400 text-lg mb-6 leading-relaxed">
+                        Proprietary intelligence on African threat actors, SIM-swap networks, and mobile money attacks—continuously updated by our Self-Learning AI.
+                    </p>
+                    
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-slate-300">Africa-specific threat actor tracking</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-slate-300">Mobile financial services protection</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-slate-300">Telecom fraud detection & prevention</span>
+                        </li>
+                    </ul>
+
+                    <button class="text-brand-400 hover:text-brand-300 font-semibold inline-flex items-center gap-2 group">
+                        View Threat Report
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compliance Section -->
+    <section id="compliance" class="py-24 bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl font-bold text-white mb-4">Stay Compliant Across Borders</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Automated compliance mapping for African data protection regulations with continuous monitoring and evidence collection.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-panel rounded-xl p-6 text-center border border-slate-700/50 hover:border-brand-400/50 transition-all">
+                    <div class="text-3xl font-bold text-white mb-2">POPIA</div>
+                    <div class="text-sm text-slate-400 mb-4">South Africa</div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mb-2">
+                        <div class="bg-brand-400 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="text-xs text-brand-400">Fully Mapped</div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-6 text-center border border-slate-700/50 hover:border-brand-400/50 transition-all">
+                    <div class="text-3xl font-bold text-white mb-2">NDPR</div>
+                    <div class="text-sm text-slate-400 mb-4">Nigeria</div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mb-2">
+                        <div class="bg-brand-400 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="text-xs text-brand-400">Fully Mapped</div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-6 text-center border border-slate-700/50 hover:border-brand-400/50 transition-all">
+                    <div class="text-3xl font-bold text-white mb-2">DPA</div>
+                    <div class="text-sm text-slate-400 mb-4">Kenya</div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 mb-2">
+                        <div class="bg-brand-400 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="text-xs text-brand-400">Fully Mapped</div>
+                </div>
+            </div>
+
+            <div class="mt-12 glass-panel rounded-2xl p-8 border border-slate-700/50">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-display font-bold text-white mb-4">Automated Compliance Operations</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Continuous control monitoring
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Automated evidence collection
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Audit-ready reporting
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-6 border border-slate-700/30">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-slate-400 text-sm">Compliance Score</span>
+                            <span class="text-green-400 font-bold">96%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-3 mb-4">
+                            <div class="bg-gradient-to-r from-brand-400 to-green-500 h-3 rounded-full" style="width: 96%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-slate-800 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-white">12</div>
+                                <div class="text-xs text-slate-500">Controls Active</div>
+                            </div>
+                            <div class="bg-slate-800 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-white">0</div>
+                                <div class="text-xs text-slate-500">Violations</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-900 to-slate-900"></div>
+        <div class="absolute inset-0 cyber-grid opacity-10"></div>
+        
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Logo Large -->
+            <div class="w-20 h-20 mx-auto mb-8 logo-glow">
+                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <path d="M20 140V60H50L80 110L110 60H140V140H110V100L90 140H70L50 100V140H20Z" fill="#06b6d4"/>
+                    <path d="M145 140V60H175V140H145Z" fill="#06b6d4"/>
+                    <path d="M180 60H200V80H180V60Z" fill="#06b6d4"/>
+                    <path d="M180 85H200V105H180V85Z" fill="#06b6d4"/>
+                    <path d="M180 110H200V130H180V110Z" fill="#06b6d4"/>
+                    <path d="M155 20H175V40H155V20Z" fill="#06b6d4"/>
+                    <path d="M180 20H200V40H180V20Z" fill="#06b6d4"/>
+                    <path d="M155 45H175V55H155V45Z" fill="#06b6d4"/>
+                    <path d="M180 45H200V55H180V45Z" fill="#06b6d4"/>
+                </svg>
+            </div>
+
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-white mb-6">
+                Ready to Defend at Speed & Scale?
+            </h2>
+            <p class="text-xl text-slate-400 mb-10">
+                Join Africa's leading enterprises using Self-Learning AI to protect their digital futures.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-white text-slate-900 px-8 py-4 rounded-full text-base font-bold hover:bg-slate-100 transition-all hover:shadow-xl">
+                    Schedule Demo
+                </button>
+                <button class="glass-panel text-white px-8 py-4 rounded-full text-base font-semibold border border-slate-600 hover:bg-slate-800 transition-all">
+                    Contact Sales
+                </button>
+            </div>
+
+            <p class="mt-8 text-sm text-slate-500">
+                Response within 1 business day. 24/7 SOC available for existing customers.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 logo-glow">
+                            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <path d="M20 140V60H50L80 110L110 60H140V140H110V100L90 140H70L50 100V140H20Z" fill="#06b6d4"/>
+                                <path d="M145 140V60H175V140H145Z" fill="#06b6d4"/>
+                                <path d="M180 60H200V80H180V60Z" fill="#06b6d4"/>
+                                <path d="M180 85H200V105H180V85Z" fill="#06b6d4"/>
+                                <path d="M180 110H200V130H180V110Z" fill="#06b6d4"/>
+                                <path d="M155 20H175V40H155V20Z" fill="#06b6d4"/>
+                                <path d="M180 20H200V40H180V20Z" fill="#06b6d4"/>
+                                <path d="M155 45H175V55H155V45Z" fill="#06b6d4"/>
+                                <path d="M180 45H200V55H180V45Z" fill="#06b6d4"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-display font-bold text-lg text-white leading-none">MEIVAULT</span>
+                            <span class="text-[10px] text-brand-400 tracking-[0.3em] uppercase">Systems</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Africa's first world-class AI-native cybersecurity platform. Self-Learning protection for the continent's digital infrastructure.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Platforms</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Strata Network</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Prisma Cloud</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Cortex SecOps</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Self-Learning AI</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Services</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">24/7 SOC</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Incident Response</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Compliance</a></li>
+                        <li><a href="#" class="hover:text-brand-400 transition-colors">Threat Intel</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li>sales@meivault.africa</li>
+                        <li>+27 11 123 4567</li>
+                        <li>Johannesburg, South Africa</li>
+                        <li>Lagos, Nigeria</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-slate-500 text-sm">© 2026 Mei Vault Systems. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-slate-500">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Security</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Progress Bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollBar').style.width = scrolled + '%';
+            
+            // Navbar background
+            const navbar = document.getElementById('navbar');
+            if (winScroll > 50) {
+                navbar.classList.add('bg-slate-950/90');
+            } else {
+                navbar.classList.remove('bg-slate-950/90');
+            }
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.stat-counter');
+        const speed = 200;
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const count = parseFloat(counter.innerText);
+                const inc = target / speed;
+
+                if (count < target) {
+                    if (target % 1 !== 0) {
+                        counter.innerText = (count + inc).toFixed(3);
+                    } else {
+                        counter.innerText = Math.ceil(count + inc);
+                    }
+                    setTimeout(animateCounters, 20);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        };
+
+        // Intersection Observer for counters
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        const statsSection = document.querySelector('.stat-counter').parentElement.parentElement;
+        if (statsSection) {
+            observer.observe(statsSection);
+        }
+
+        // 3D Background Animation
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 50;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0x06b6d4,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            camera.position.z = 5;
+
+            // Mouse movement
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = event.clientX / window.innerWidth - 0.5;
+                mouseY = event.clientY / window.innerHeight - 0.5;
+            });
+
+            // Animation loop
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.001;
+
+                particlesMesh.rotation.x += mouseY * 0.05;
+                particlesMesh.rotation.y += mouseX * 0.05;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // Initialize Three.js when page loads
+        window.addEventListener('load', initThreeJS);
+    </script>
+</body>
+</html>
